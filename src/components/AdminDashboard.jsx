@@ -1,39 +1,35 @@
-import { useState } from 'react';
-import { Lock, Download, LogOut, Save } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Lock, Download, LogOut, Save, RefreshCw, Upload } from 'lucide-react';
 import {
   CATEGORIES, loadCustomers, loadConfig, saveConfig, toCSV, formatDate,
-  hasAdminPin, setAdminPin, checkAdminPin,
+  login, logout, localCustomers, uploadLocalCustomers,
 } from '../store.js';
 
-function PinGate({ onUnlock }) {
-  const firstTime = !hasAdminPin();
-  const [pin, setPin] = useState('');
-  const [confirm, setConfirm] = useState('');
+function LoginGate({ onUnlock }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
   async function submit(e) {
     e.preventDefault();
-    if (firstTime) {
-      if (!/^\d{4,8}$/.test(pin)) return setError('PIN must be 4–8 digits.');
-      if (pin !== confirm) return setError('PINs do not match.');
-      await setAdminPin(pin);
-      return onUnlock();
+    setError('');
+    try {
+      await login(email.trim(), password);
+      onUnlock();
+    } catch (err) {
+      setError(err.message);
     }
-    if (await checkAdminPin(pin)) onUnlock();
-    else { setError('Incorrect PIN.'); setPin(''); }
   }
 
   return (
     <main className="screen flow admin-gate">
       <Lock size={48} />
-      <h1>{firstTime ? 'Create Admin PIN' : 'Admin Login'}</h1>
+      <h1>Admin Login</h1>
       <form className="details-form narrow" onSubmit={submit}>
-        <label>PIN<input type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value)} autoFocus /></label>
-        {firstTime && (
-          <label>Confirm PIN<input type="password" inputMode="numeric" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>
-        )}
+        <label>Email<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></label>
+        <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="btn btn-primary" type="submit">{firstTime ? 'Save PIN & Open' : 'Unlock'}</button>
+        <button className="btn btn-primary" type="submit">Log in</button>
         <a className="admin-back" href="#">← Back to quiz</a>
       </form>
     </main>
@@ -42,7 +38,22 @@ function PinGate({ onUnlock }) {
 
 function Customers() {
   const [filter, setFilter] = useState('all');
-  const all = loadCustomers().slice().reverse(); // newest first
+  const [all, setAll] = useState(null); // null = loading
+  const [error, setError] = useState('');
+  const onDevice = localCustomers().length;
+
+  async function refresh(before) {
+    setError('');
+    try {
+      await before?.();
+      setAll(await loadCustomers());
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  useEffect(() => { refresh(); }, []);
+
+  if (!all) return <p className={error ? 'form-error' : 'empty'} role="status">{error || 'Loading customers…'}</p>;
   const rows = filter === 'all' ? all : all.filter((c) => c.voucherCategory === filter);
 
   function exportCSV() {
@@ -66,9 +77,14 @@ function Customers() {
             <button key={id} className={`chip ${filter === id ? 'on' : ''}`} onClick={() => setFilter(id)}>{label}</button>
           ))}
         </div>
+        <button className="btn btn-ghost btn-small" onClick={() => refresh()}><RefreshCw /> Refresh</button>
+        {onDevice > 0 && (
+          <button className="btn btn-ghost btn-small" onClick={() => refresh(uploadLocalCustomers)}><Upload /> Upload {onDevice} saved on this device</button>
+        )}
         <button className="btn btn-primary btn-small" onClick={exportCSV} disabled={!rows.length}><Download /> Export CSV</button>
       </div>
 
+      {error && <p className="form-error" role="alert">{error}</p>}
       {rows.length === 0 ? (
         <p className="empty">No customers yet.</p>
       ) : (
@@ -98,15 +114,16 @@ function Customers() {
 }
 
 function Settings() {
-  const [config, setConfig] = useState(loadConfig);
+  const [config, setConfig] = useState(null); // null = loading
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  useEffect(() => { loadConfig().then(setConfig, (err) => setError(err.message)); }, []);
   const update = (cat, field) => (e) => {
     setSaved(false);
     setConfig((c) => ({ ...c, [cat]: { ...c[cat], [field]: e.target.value } }));
   };
 
-  function save(e) {
+  async function save(e) {
     e.preventDefault();
     for (const cat of Object.keys(CATEGORIES)) {
       const days = Number(config[cat].validityDays);
@@ -114,10 +131,16 @@ function Settings() {
       if (!/^[A-Z0-9]{2,6}$/.test(config[cat].prefix)) return setError(`${CATEGORIES[cat]}: code prefix must be 2–6 capital letters/digits.`);
     }
     setError('');
-    saveConfig({ ...config, domestic: { ...config.domestic, validityDays: Number(config.domestic.validityDays) },
-      international: { ...config.international, validityDays: Number(config.international.validityDays) } });
-    setSaved(true);
+    try {
+      await saveConfig({ ...config, domestic: { ...config.domestic, validityDays: Number(config.domestic.validityDays) },
+        international: { ...config.international, validityDays: Number(config.international.validityDays) } });
+      setSaved(true);
+    } catch (err) {
+      setError(err.message);
+    }
   }
+
+  if (!config) return <p className={error ? 'form-error' : 'empty'} role="status">{error || 'Loading settings…'}</p>;
 
   return (
     <form className="settings" onSubmit={save}>
@@ -156,7 +179,7 @@ function Settings() {
 export default function AdminDashboard() {
   const [unlocked, setUnlocked] = useState(false);
   const [tab, setTab] = useState('customers');
-  if (!unlocked) return <PinGate onUnlock={() => setUnlocked(true)} />;
+  if (!unlocked) return <LoginGate onUnlock={() => setUnlocked(true)} />;
 
   return (
     <main className="admin">
@@ -167,7 +190,7 @@ export default function AdminDashboard() {
           <button className={`chip ${tab === 'customers' ? 'on' : ''}`} onClick={() => setTab('customers')}>Customers</button>
           <button className={`chip ${tab === 'settings' ? 'on' : ''}`} onClick={() => setTab('settings')}>Voucher settings</button>
         </nav>
-        <a className="btn btn-ghost btn-small" href="#"><LogOut /> Lock &amp; exit</a>
+        <a className="btn btn-ghost btn-small" href="#" onClick={logout}><LogOut /> Log out</a>
       </header>
       {tab === 'customers' ? <Customers /> : <Settings />}
     </main>

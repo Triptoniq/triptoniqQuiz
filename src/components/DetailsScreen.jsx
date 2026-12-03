@@ -1,22 +1,29 @@
 import { useState } from 'react';
 import { ArrowLeft, Gift } from 'lucide-react';
 import Logo from './Logo.jsx';
-import { CATEGORIES, TIMELINES, isValidMobile, hasClaimed } from '../store.js';
+import { CATEGORIES, TIMELINES, isValidMobile } from '../store.js';
 
 export default function DetailsScreen({ preference, onBack, onSubmit }) {
   const [form, setForm] = useState({ name: '', mobile: '', email: '', timeline: '', consent: false });
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const set = (field) => (e) =>
     setForm((f) => ({ ...f, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
+    if (busy) return;
     if (form.name.trim().length < 2) return setError('Please enter your full name.');
     if (!isValidMobile(form.mobile)) return setError('Please enter a valid mobile number (10–15 digits).');
     if (!form.timeline) return setError('Please choose when you plan to travel.');
-    if (hasClaimed(form.mobile)) return setError('This mobile number has already claimed a voucher. Please ask our team for help.');
     setError('');
-    onSubmit(form);
+    setBusy(true);
+    try {
+      await onSubmit(form);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
   }
 
   return (
@@ -59,8 +66,8 @@ export default function DetailsScreen({ preference, onBack, onSubmit }) {
         {error && <p className="form-error" role="alert">{error}</p>}
 
         <div className="form-actions">
-          <button type="button" className="btn btn-ghost" onClick={onBack}><ArrowLeft /> Back</button>
-          <button type="submit" className="btn btn-primary"><Gift /> GET MY VOUCHER</button>
+          <button type="button" className="btn btn-ghost" onClick={onBack} disabled={busy}><ArrowLeft /> Back</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}><Gift /> {busy ? 'PLEASE WAIT…' : 'GET MY VOUCHER'}</button>
         </div>
       </form>
     </main>

@@ -29,16 +29,14 @@ To reset question history on a device: DevTools → Application → Local Storag
 
 ## Vouchers & admin
 - After the results, players tap **Claim my voucher** and pick Domestic or International. They then enter their details and get a voucher with a unique code. The category always matches their choice, and each mobile number can claim only once.
-- **Admin dashboard:** open `http://localhost:5173/#admin` (there's no link to it on the public screens). On the first visit you create a PIN. The dashboard lists customers with All/Domestic/International filters and **Export CSV**, and has **Voucher settings** for value, validity, code prefix, terms and the WhatsApp button.
+- **Admin dashboard:** open the quiz link with `/#admin` at the end and log in with your Supabase admin email and password. It lists customers from every device, with filters, **Export CSV** and **Voucher settings**.
 - Optional photos: put `public/domestic.jpg` and `public/international.jpg` in place to replace the gradient artwork.
-- Forgot the PIN: in DevTools → Local Storage, delete `triptoniq_admin_pin`, then create a new one.
-- **Data lives only in this browser on this device** (LocalStorage). Export CSV regularly, and don't clear browser data.
-  The PIN keeps players out of the dashboard, but anyone with DevTools access to the machine could read the data.
-  For several devices or stronger protection, move `src/store.js` to a backend.
+- **Data lives in Supabase.** First-time setup: add your admin user under Authentication → Users, then run `supabase/setup.sql` in the SQL Editor.
+- Claiming a voucher needs an internet connection.
 
 ## Files
 - `src/gameLogic.js` – question selection, skip replacement, scoring (no UI)
-- `src/store.js` – customer records, voucher codes, voucher settings, admin PIN, CSV
+- `src/store.js` – Supabase calls (customers, vouchers, settings, admin login), CSV
 - `src/App.jsx` – game state, confetti, sound, fullscreen
 - `src/components/` – WelcomeScreen, QuizScreen, ResultScreen, AnswerCard, Logo, PreferenceScreen, DetailsScreen, VoucherScreen, AdminDashboard
 - `src/styles.css` – all styling

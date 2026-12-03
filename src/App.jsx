@@ -8,7 +8,7 @@ import PreferenceScreen from './components/PreferenceScreen.jsx';
 import DetailsScreen from './components/DetailsScreen.jsx';
 import VoucherScreen from './components/VoucherScreen.jsx';
 import AdminDashboard from './components/AdminDashboard.jsx';
-import { issueVoucher } from './store.js';
+import { issueVoucher, newClaimId } from './store.js';
 import { newGame, drawQuestion, isOld, summarize, isVoucherEligible, MAX_SCORE, MAX_SKIPS } from './gameLogic.js';
 
 // Short synthesized chime — no audio files to ship.
@@ -47,6 +47,7 @@ export default function App() {
   // Id of the question already answered/skipped. A ref (not state) so two taps
   // landing before React re-renders can't both get through.
   const actedOn = useRef(null);
+  const claimId = useRef(null); // one per game
 
   // Admin dashboard lives at #admin — not linked anywhere on the public screens.
   useEffect(() => {
@@ -74,6 +75,7 @@ export default function App() {
     setPreference(null);
     setVoucher(null);
     actedOn.current = null;
+    claimId.current = newClaimId();
     setScreen('quiz');
   }
 
@@ -116,16 +118,16 @@ export default function App() {
     }
   }
 
-  function claimVoucher(details) {
+  async function claimVoucher(details) {
     // One voucher per game: the category comes only from the chosen preference,
-    // and a second submit (double tap) can never issue another code.
+    // and the database never issues a second code for the same claimId.
     const stats = summarize(answers, skips);
     if (voucher || !isVoucherEligible(stats)) return;
-    setVoucher(issueVoucher({ preference, details, stats }));
+    setVoucher(await issueVoucher({ id: claimId.current, preference, details, stats }));
     setScreen('voucher');
   }
 
-  // Clears this player's details from screen/memory; saved records stay in storage.
+  // Clears this player's details from screen/memory; saved records stay in the database.
   function nextPlayer() {
     setPreference(null);
     setVoucher(null);

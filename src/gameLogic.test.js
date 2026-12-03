@@ -69,35 +69,11 @@ assert.equal(resultMessage(60), "You've Got Wanderlust!");
 assert.equal(resultMessage(30), 'Keep Exploring!');
 assert.equal(resultMessage(0), 'Your Next Adventure Starts Here!');
 
-// ---- Vouchers ----
-const { issueVoucher, hasClaimed, loadCustomers, toCSV, saveConfig, loadConfig } = await import('./store.js');
-const stats = { score: 100, correct: 5, incorrect: 0, skipped: 1, accuracy: 100 };
-const codes = new Set();
-for (let i = 0; i < 300; i++) {
-  const preference = i % 2 ? 'international' : 'domestic';
-  const v = issueVoucher({ preference, stats, details: { name: ' Test ', mobile: `98765${String(i).padStart(5, '0')}`, email: '', timeline: 'Just exploring', consent: false } });
-  assert.equal(v.voucherCategory, preference, 'category always matches preference');
-  assert.ok(v.voucherCode.startsWith(preference === 'domestic' ? 'TQD-' : 'TQI-'));
-  codes.add(v.voucherCode);
-}
-assert.equal(codes.size, 300, 'voucher codes unique');
-assert.equal(loadCustomers().length, 300, 'every record kept');
-assert.ok(hasClaimed('98765 00007') && hasClaimed('+919876500007'), 'same mobile detected in any format');
-assert.ok(!hasClaimed('9000000000'));
-assert.throws(() => issueVoucher({ preference: 'both', stats, details: {} }));
-saveConfig({ ...loadConfig(), domestic: { ...loadConfig().domestic, value: '₹7,500 OFF', prefix: 'EXPO' } });
-const v2 = issueVoucher({ preference: 'domestic', stats, details: { name: 'A', mobile: '9111111111', email: '', timeline: 'Within 1 month', consent: true } });
-assert.ok(v2.voucherValue === '₹7,500 OFF' && v2.voucherCode.startsWith('EXPO-'), 'admin config applied');
-const four = { score: 70, correct: 4, incorrect: 1, skipped: 0, accuracy: 80 };
-const d4 = issueVoucher({ preference: 'domestic', stats: four, details: { name: 'B', mobile: '9222222222', email: '', timeline: 'Just exploring', consent: false } });
-const i4 = issueVoucher({ preference: 'international', stats: four, details: { name: 'C', mobile: '9333333333', email: '', timeline: 'Just exploring', consent: false } });
-const i5 = issueVoucher({ preference: 'international', stats, details: { name: 'D', mobile: '9444444444', email: '', timeline: 'Just exploring', consent: false } });
-assert.equal(d4.voucherValue, '₹2,500 OFF', '4/5 domestic = 2.5k');
-assert.ok(d4.voucherTerms.includes('above ₹25,000'), '4/5 domestic min package 25k');
-assert.ok(v2.voucherTerms.includes('above ₹30,000'), '5/5 domestic min package 30k');
-assert.equal(i4.voucherValue, '₹4,000 OFF', '4/5 international = 4k');
-assert.equal(i5.voucherValue, '₹10,000 OFF', '5/5 international = full value');
-const csv = toCSV([{ ...v2, name: '=HYPERLINK("x")' }]);
+// ---- Customer details (voucher rules are in supabase/setup.sql) ----
+const { toCSV, isValidMobile, newClaimId } = await import('./store.js');
+assert.ok(isValidMobile('+91 98765-00007') && !isValidMobile('12345'));
+assert.match(newClaimId(), /^[0-9a-f]{32}$/);
+const csv = toCSV([{ name: '=HYPERLINK("x")', playedAt: 0, expiresAt: 0 }]);
 assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`), 'CSV escapes quotes and formula injection');
 
-console.log('All game logic + voucher checks passed ✔');
+console.log('All game logic checks passed ✔');

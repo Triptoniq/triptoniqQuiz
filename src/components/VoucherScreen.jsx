@@ -1,5 +1,5 @@
 import { Download, Printer, MessageCircle, Users } from 'lucide-react';
-import { CATEGORIES, formatDate, loadConfig } from '../store.js';
+import { CATEGORIES, formatDate } from '../store.js';
 
 const GOLD = '#ad8b5e';
 const NAVY = '#102a43';
@@ -87,8 +87,6 @@ function whatsappLink(v, countryCode) {
 }
 
 export default function VoucherScreen({ voucher: v, onNextPlayer }) {
-  const config = loadConfig();
-
   return (
     <main className="screen flow voucher-screen">
       <h1>CONGRATULATIONS! YOUR VOUCHER IS READY!</h1>
@@ -114,8 +112,8 @@ export default function VoucherScreen({ voucher: v, onNextPlayer }) {
       <div className="voucher-actions">
         <button className="btn btn-ghost" onClick={() => downloadVoucher(v)}><Download /> Download Voucher</button>
         <button className="btn btn-ghost" onClick={() => window.print()}><Printer /> Print Voucher</button>
-        {config.whatsappEnabled && (
-          <a className="btn btn-ghost" href={whatsappLink(v, config.whatsappCountryCode)} target="_blank" rel="noreferrer">
+        {v.whatsappEnabled && (
+          <a className="btn btn-ghost" href={whatsappLink(v, v.whatsappCountryCode)} target="_blank" rel="noreferrer">
             <MessageCircle /> Send via WhatsApp
           </a>
         )}
