@@ -7,7 +7,7 @@ export const POINTS = { easy: 10, medium: 20, hard: 30 };
 export const MAX_SKIPS = 2; // per player
 export const MAX_SCORE = SEQUENCE.reduce((sum, d) => sum + POINTS[d], 0); // 10 + 20×3 + 30 = 100
 
-const STORAGE_KEY = 'triptoniq_question_pools';
+const STORAGE_KEY = 'triptoniq_question_pools_v2';
 
 export function shuffle(arr) {
   const a = [...arr];
@@ -34,21 +34,24 @@ function loadPools() {
  * players walk through the whole pool before anything repeats. When a queue
  * runs dry it is reshuffled from the full bank.
  *
- * excludeIds = ids already shown in the current game, so a game never repeats.
+ * excludeIds = ids already shown in the current game, so a game never repeats
+ * a question or an answer (many questions share the same destination).
  */
 export function drawQuestion(difficulty, excludeIds = []) {
   const bank = QUESTIONS.filter((q) => q.difficulty === difficulty);
   const bankIds = new Set(bank.map((q) => q.id));
+  const shownAnswers = new Set(QUESTIONS.filter((q) => excludeIds.includes(q.id)).map((q) => q.correctAnswer));
+  const fresh = new Set(bank.filter((q) => !shownAnswers.has(q.correctAnswer)).map((q) => q.id));
   const pools = loadPools();
 
   // Drop ids of questions that were removed from the bank since last save.
   let queue = (pools[difficulty] || []).filter((id) => bankIds.has(id));
-  let idx = queue.findIndex((id) => !excludeIds.includes(id));
+  let idx = queue.findIndex((id) => fresh.has(id));
 
   if (idx === -1) {
     // Pool exhausted (or only holds questions already in this game): reshuffle.
     queue = shuffle([...bankIds]);
-    idx = queue.findIndex((id) => !excludeIds.includes(id));
+    idx = queue.findIndex((id) => fresh.has(id));
     // Only possible if the bank has fewer questions than this game needs.
     if (idx === -1) idx = 0;
   }

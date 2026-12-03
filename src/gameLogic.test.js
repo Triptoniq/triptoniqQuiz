@@ -12,8 +12,8 @@ const { default: QUESTIONS } = await import('./data/questions.js');
 const { newGame, drawQuestion, summarize, isVoucherEligible, SEQUENCE, MAX_SCORE, resultMessage } = await import('./gameLogic.js');
 
 // Question bank sanity
-assert.equal(QUESTIONS.length, 100);
-assert.equal(new Set(QUESTIONS.map((q) => q.id)).size, 100, 'ids unique');
+assert.equal(QUESTIONS.length, 1100);
+assert.equal(new Set(QUESTIONS.map((q) => q.id)).size, 1100, 'ids unique');
 for (const q of QUESTIONS) {
   assert.equal(q.options.length, 4, `q${q.id} has 4 options`);
   assert.ok(q.options.includes(q.correctAnswer), `q${q.id} answer in options`);
@@ -23,14 +23,15 @@ for (const q of QUESTIONS) {
 
 // Many games in a row: always 5, fixed sequence, no repeats in a game
 const seenEasy = [];
-for (let g = 0; g < 200; g++) {
+for (let g = 0; g < 500; g++) {
   const game = newGame();
   assert.equal(game.length, 5);
   assert.deepEqual(game.map((q) => q.difficulty), SEQUENCE);
   assert.equal(new Set(game.map((q) => q.id)).size, 5, 'no repeats within a game');
+  assert.equal(new Set(game.map((q) => q.correctAnswer)).size, 5, 'no repeated answer within a game');
   seenEasy.push(game[0].id);
 }
-// Consecutive players never repeat an easy question until the 30-question pool is used up
+// Consecutive players never repeat an easy question until the easy pool is used up
 const easyCount = QUESTIONS.filter((q) => q.difficulty === 'easy').length;
 assert.equal(new Set(seenEasy.slice(0, easyCount)).size, easyCount, 'easy pool cycles fully before repeating');
 

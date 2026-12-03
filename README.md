@@ -24,7 +24,7 @@ All questions live in `src/data/questions.js`. Add/edit/remove entries — keep 
 and make `correctAnswer` exactly match one of the 4 `options`. No other code changes needed.
 Run `npm test` afterwards to validate the bank.
 
-To reset question history on a device: DevTools → Application → Local Storage → delete `triptoniq_question_pools`.
+To reset question history on a device: DevTools → Application → Local Storage → delete `triptoniq_question_pools_v2`.
 
 ## Vouchers & admin
 - After the results, players tap **Claim my voucher** and pick Domestic or International. They then enter their details and get a voucher with a unique code. The category always matches their choice, and each mobile number can claim only once.
