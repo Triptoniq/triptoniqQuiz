@@ -246,7 +246,7 @@ legend { font-weight: 700; margin-bottom: 8px; }
 .voucher-details dt { color: var(--muted); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 .voucher-details dd { margin: 2px 0 0; font-weight: 800; font-size: 1.2rem; }
 .voucher-code { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; border: 2px dashed var(--gold); border-radius: 8px; padding: 4px 10px; display: inline-block; }
-.voucher-terms { font-size: 0.9rem; color: #475569; line-height: 1.5; }
+.voucher-terms { white-space: pre-line; font-size: 0.9rem; color: #475569; line-height: 1.5; }
 .voucher-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .voucher-actions .btn { min-height: 56px; font-size: 1.05rem; padding: 12px 24px; }
 

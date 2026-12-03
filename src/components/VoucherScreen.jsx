@@ -5,21 +5,24 @@ const GOLD = '#ad8b5e';
 const NAVY = '#102a43';
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-  let line = '';
-  for (const word of text.split(' ')) {
-    const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, y);
-      line = word;
-      y += lineHeight;
-    } else line = test;
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    for (const word of paragraph.split(' ')) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, y);
+        line = word;
+        y += lineHeight;
+      } else line = test;
+    }
+    ctx.fillText(line, x, y);
+    y += lineHeight;
   }
-  ctx.fillText(line, x, y);
 }
 
 /** Draw the voucher onto a canvas and download it as a PNG — no extra library needed. */
 async function downloadVoucher(v) {
-  const W = 1400, H = 800;
+  const W = 1400, H = 940;
   const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
   const ctx = canvas.getContext('2d');
   const font = (w, s) => `${w} ${s}px "Plus Jakarta Sans", system-ui, sans-serif`;
@@ -68,7 +71,7 @@ async function downloadVoucher(v) {
 
   ctx.font = font(400, 22);
   ctx.fillStyle = '#475569';
-  wrapText(ctx, `Terms & Conditions: ${v.voucherTerms}`, 90, 650, W - 180, 32);
+  wrapText(ctx, `Terms & Conditions:\n${v.voucherTerms}`, 90, 650, W - 180, 32);
 
   const a = document.createElement('a');
   a.href = canvas.toDataURL('image/png');
@@ -106,7 +109,7 @@ export default function VoucherScreen({ voucher: v, onNextPlayer }) {
           <div><dt>Voucher code</dt><dd className="voucher-code">{v.voucherCode}</dd></div>
           <div><dt>Valid until</dt><dd>{formatDate(v.expiresAt)}</dd></div>
         </dl>
-        <p className="voucher-terms"><b>Terms &amp; Conditions:</b> {v.voucherTerms}</p>
+        <p className="voucher-terms"><b>Terms &amp; Conditions:</b>{'\n'}{v.voucherTerms}</p>
       </article>
 
       <div className="voucher-actions">

@@ -126,14 +126,11 @@ function Settings() {
   async function save(e) {
     e.preventDefault();
     for (const cat of Object.keys(CATEGORIES)) {
-      const days = Number(config[cat].validityDays);
-      if (!Number.isInteger(days) || days < 1) return setError(`${CATEGORIES[cat]}: validity must be a whole number of days.`);
       if (!/^[A-Z0-9]{2,6}$/.test(config[cat].prefix)) return setError(`${CATEGORIES[cat]}: code prefix must be 2–6 capital letters/digits.`);
     }
     setError('');
     try {
-      await saveConfig({ ...config, domestic: { ...config.domestic, validityDays: Number(config.domestic.validityDays) },
-        international: { ...config.international, validityDays: Number(config.international.validityDays) } });
+      await saveConfig(config);
       setSaved(true);
     } catch (err) {
       setError(err.message);
@@ -149,7 +146,7 @@ function Settings() {
           <legend>{label} voucher</legend>
           <label>Voucher value — all 5 correct<input value={config[cat].value} onChange={update(cat, 'value')} required /></label>
           <label>Voucher value — 4 of 5 correct<input value={config[cat].value4} onChange={update(cat, 'value4')} required /></label>
-          <label>Valid for (days)<input type="number" min="1" value={config[cat].validityDays} onChange={update(cat, 'validityDays')} required /></label>
+          <label>Valid until (also update the date in the terms)<input type="date" value={config[cat].validUntil} onChange={update(cat, 'validUntil')} required /></label>
           <label>Code prefix<input value={config[cat].prefix} onChange={(e) => update(cat, 'prefix')({ target: { value: e.target.value.toUpperCase() } })} required /></label>
           <label>Terms &amp; conditions — all 5 correct<textarea rows={4} value={config[cat].terms} onChange={update(cat, 'terms')} required /></label>
           <label>Terms &amp; conditions — 4 of 5 correct<textarea rows={4} value={config[cat].terms4} onChange={update(cat, 'terms4')} required /></label>

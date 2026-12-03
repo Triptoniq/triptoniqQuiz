@@ -136,6 +136,7 @@ export async function loadCustomers() {
 export async function loadConfig() {
   const [{ config }] = await adminRequest('/rest/v1/settings?id=eq.1');
   const old = read(LOCAL_CONFIG, {});
+  for (const cat of ['domestic', 'international']) { delete old[cat]?.terms; delete old[cat]?.terms4; } // outdated terms
   return {
     ...config,
     ...old,

@@ -26,20 +26,25 @@ create table if not exists public.customers (
 
 create table if not exists public.settings (id int primary key check (id = 1), config jsonb not null);
 
-insert into public.settings values (1, '{
+insert into public.settings as cur values (1, replace('{
   "domestic": {
-    "prefix": "TQD", "value": "₹5,000 OFF", "value4": "₹2,500 OFF", "validityDays": 90,
-    "terms": "Valid on domestic holiday packages above ₹30,000. One voucher per booking. Not exchangeable for cash. Cannot be combined with other offers.",
-    "terms4": "Valid on domestic holiday packages above ₹25,000. One voucher per booking. Not exchangeable for cash. Cannot be combined with other offers."
+    "prefix": "TQD", "value": "₹5,000 OFF", "value4": "₹2,500 OFF", "validUntil": "2027-04-30",
+    "terms": "• Valid on domestic holiday packages above ₹30,000. Not exchangeable for cash.{TNC}",
+    "terms4": "• Valid on domestic holiday packages above ₹25,000. Not exchangeable for cash.{TNC}"
   },
   "international": {
-    "prefix": "TQI", "value": "₹10,000 OFF", "value4": "₹4,000 OFF", "validityDays": 90,
-    "terms": "Valid on international holiday packages above ₹75,000. One voucher per booking. Not exchangeable for cash. Cannot be combined with other offers.",
-    "terms4": "Valid on international holiday packages above ₹75,000. One voucher per booking. Not exchangeable for cash. Cannot be combined with other offers."
+    "prefix": "TQI", "value": "₹10,000 OFF", "value4": "₹4,000 OFF", "validUntil": "2027-04-30",
+    "terms": "• Valid on international holiday packages above ₹75,000. Not exchangeable for cash.{TNC}",
+    "terms4": "• Valid on international holiday packages above ₹75,000. Not exchangeable for cash.{TNC}"
   },
   "whatsappEnabled": false,
   "whatsappCountryCode": "91"
-}') on conflict do nothing;
+}', '{TNC}', '\n• One coupon can be redeemed per travel land package/ TripToniq’s group trip, irrespective of the number of travellers.\n• Valid till 6 months (30.04.2027)\n• Cannot be combined with any other ongoing offer or discount.\n• Each coupon can be used only once by the coupon holder.\n• Once redeemed, the coupon cannot be refunded or reinstated under any circumstances.')::jsonb)
+-- Databases from before "validUntil" get the new date and terms once; values and prefixes are kept.
+on conflict (id) do update set config = cur.config || jsonb_build_object(
+  'domestic', (excluded.config->'domestic') || ((cur.config->'domestic') - 'terms' - 'terms4'),
+  'international', (excluded.config->'international') || ((cur.config->'international') - 'terms' - 'terms4'))
+where not (cur.config->'domestic') ? 'validUntil';
 
 -- The first account in the project is the admin. Later sign-ups get no access.
 insert into public.admins
@@ -111,7 +116,7 @@ begin
       cat, code,
       case right_answers when 5 then s->>'value' else s->>'value4' end,
       case right_answers when 5 then s->>'terms' else s->>'terms4' end,
-      now() + make_interval(days => (s->>'validityDays')::int), now()
+      ((s->>'validUntil')::date + time '23:59') at time zone 'Asia/Kolkata', now()
     ) returning * into c;
   end if;
 
