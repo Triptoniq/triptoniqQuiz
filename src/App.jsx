@@ -9,7 +9,7 @@ import DetailsScreen from './components/DetailsScreen.jsx';
 import VoucherScreen from './components/VoucherScreen.jsx';
 import AdminDashboard from './components/AdminDashboard.jsx';
 import { issueVoucher } from './store.js';
-import { newGame, drawQuestion, summarize, isVoucherEligible, MAX_SCORE, MAX_SKIPS } from './gameLogic.js';
+import { newGame, drawQuestion, isOld, summarize, isVoucherEligible, MAX_SCORE, MAX_SKIPS } from './gameLogic.js';
 
 // Short synthesized chime — no audio files to ship.
 let audioCtx;
@@ -92,8 +92,8 @@ export default function App() {
   function skip() {
     if (actedOn.current === current.id || skips >= MAX_SKIPS) return;
     actedOn.current = current.id;
-    // Replace in place with an unseen question of the SAME difficulty; counter stays put.
-    const replacement = drawQuestion(current.difficulty, shownIds);
+    // Replace in place with an unseen question of the SAME difficulty and pool (old/new); counter stays put.
+    const replacement = drawQuestion(current.difficulty, shownIds, isOld(current));
     setQuestions((qs) => qs.map((q, i) => (i === index ? replacement : q)));
     setShownIds((ids) => [...ids, replacement.id]);
     setSkips((s) => s + 1);

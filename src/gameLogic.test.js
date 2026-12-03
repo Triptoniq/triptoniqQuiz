@@ -9,7 +9,7 @@ globalThis.localStorage = {
 };
 
 const { default: QUESTIONS } = await import('./data/questions.js');
-const { newGame, drawQuestion, summarize, isVoucherEligible, SEQUENCE, MAX_SCORE, resultMessage } = await import('./gameLogic.js');
+const { newGame, drawQuestion, isOld, summarize, isVoucherEligible, SEQUENCE, MAX_SCORE, resultMessage } = await import('./gameLogic.js');
 
 // Question bank sanity
 assert.equal(QUESTIONS.length, 1100);
@@ -22,18 +22,22 @@ for (const q of QUESTIONS) {
 }
 
 // Many games in a row: always 5, fixed sequence, no repeats in a game
-const seenEasy = [];
 for (let g = 0; g < 500; g++) {
   const game = newGame();
   assert.equal(game.length, 5);
   assert.deepEqual(game.map((q) => q.difficulty), SEQUENCE);
   assert.equal(new Set(game.map((q) => q.id)).size, 5, 'no repeats within a game');
   assert.equal(new Set(game.map((q) => q.correctAnswer)).size, 5, 'no repeated answer within a game');
-  seenEasy.push(game[0].id);
+  assert.ok([1, 2].includes(game.filter(isOld).length), '1 or 2 old questions in every game');
 }
-// Consecutive players never repeat an easy question until the easy pool is used up
-const easyCount = QUESTIONS.filter((q) => q.difficulty === 'easy').length;
-assert.equal(new Set(seenEasy.slice(0, easyCount)).size, easyCount, 'easy pool cycles fully before repeating');
+// Consecutive players never repeat a question until its pool is used up
+for (const old of [true, false]) {
+  delete store.triptoniq_question_pools_v2;
+  const size = QUESTIONS.filter((q) => q.difficulty === 'easy' && isOld(q) === old).length;
+  const drawn = Array.from({ length: size }, () => drawQuestion('easy', [], old));
+  assert.ok(drawn.every((q) => isOld(q) === old), 'drawn from the requested pool');
+  assert.equal(new Set(drawn.map((q) => q.id)).size, size, 'pool cycles fully before repeating');
+}
 
 // Skip: replacement has same difficulty and is not already shown — even across exhaustion
 const game = newGame();

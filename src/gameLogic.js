@@ -9,6 +9,9 @@ export const MAX_SCORE = SEQUENCE.reduce((sum, d) => sum + POINTS[d], 0); // 10 
 
 const STORAGE_KEY = 'triptoniq_question_pools_v2';
 
+// The original 100 questions (ids 1-100). Every game includes 1 or 2 of them.
+export const isOld = (q) => q.id <= 100;
+
 export function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -29,7 +32,7 @@ function loadPools() {
 /**
  * Draw one question of the given difficulty.
  *
- * Each difficulty has its own shuffled queue of *unused* question ids, saved in
+ * Each difficulty has its own old and new pools, each with a shuffled queue of *unused* question ids, saved in
  * LocalStorage. Every draw takes the first id from the queue, so consecutive
  * players walk through the whole pool before anything repeats. When a queue
  * runs dry it is reshuffled from the full bank.
@@ -37,15 +40,16 @@ function loadPools() {
  * excludeIds = ids already shown in the current game, so a game never repeats
  * a question or an answer (many questions share the same destination).
  */
-export function drawQuestion(difficulty, excludeIds = []) {
-  const bank = QUESTIONS.filter((q) => q.difficulty === difficulty);
+export function drawQuestion(difficulty, excludeIds = [], old = false) {
+  const poolKey = old ? `old-${difficulty}` : difficulty;
+  const bank = QUESTIONS.filter((q) => q.difficulty === difficulty && isOld(q) === old);
   const bankIds = new Set(bank.map((q) => q.id));
   const shownAnswers = new Set(QUESTIONS.filter((q) => excludeIds.includes(q.id)).map((q) => q.correctAnswer));
   const fresh = new Set(bank.filter((q) => !shownAnswers.has(q.correctAnswer)).map((q) => q.id));
   const pools = loadPools();
 
   // Drop ids of questions that were removed from the bank since last save.
-  let queue = (pools[difficulty] || []).filter((id) => bankIds.has(id));
+  let queue = (pools[poolKey] || []).filter((id) => bankIds.has(id));
   let idx = queue.findIndex((id) => fresh.has(id));
 
   if (idx === -1) {
@@ -57,7 +61,7 @@ export function drawQuestion(difficulty, excludeIds = []) {
   }
 
   const [id] = queue.splice(idx, 1);
-  pools[difficulty] = queue;
+  pools[poolKey] = queue;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(pools));
 
   const q = bank.find((item) => item.id === id);
@@ -67,8 +71,9 @@ export function drawQuestion(difficulty, excludeIds = []) {
 /** Build a fresh 5-question game following SEQUENCE. */
 export function newGame() {
   const used = [];
-  return SEQUENCE.map((difficulty) => {
-    const q = drawQuestion(difficulty, used);
+  const oldSlots = shuffle([...SEQUENCE.keys()]).slice(0, Math.random() < 0.5 ? 1 : 2);
+  return SEQUENCE.map((difficulty, i) => {
+    const q = drawQuestion(difficulty, used, oldSlots.includes(i));
     used.push(q.id);
     return q;
   });

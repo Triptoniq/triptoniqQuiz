@@ -13,7 +13,8 @@ For the stall: open the app in Chrome, tap the ⛶ button (top-right) for fullsc
 
 ## How it works
 - Every game is Easy → Medium → Medium → Medium → Hard (10 / 20 / 20 / 20 / 30 pts, max 100).
-- Each difficulty has its own shuffled queue of unused questions saved in LocalStorage,
+- Every game includes 1 or 2 of the original questions (ids 1–100); the rest come from the newer ones.
+- Each difficulty has its own old and new pools, each with a shuffled queue of unused questions saved in LocalStorage,
   so consecutive players get different questions until a pool runs out, then it reshuffles.
 - **Skip** swaps the current question for an unseen one of the same difficulty;
   the question number stays the same and the skip is counted (0 pts).
