@@ -105,7 +105,7 @@ begin
 
     loop -- no 0/O/1/I so codes are easy to read out
       bytes := uuid_send(gen_random_uuid());
-      code := (s->>'prefix') || '-' || (select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', get_byte(bytes, i) % 32 + 1, 1), '')
+      code := (s->>'prefix') || (select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', get_byte(bytes, i) % 32 + 1, 1), '')
                                         from generate_series(0, 5) i);
       exit when not exists (select 1 from public.customers where "voucherCode" = code);
     end loop;
