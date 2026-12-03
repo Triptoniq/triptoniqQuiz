@@ -41,6 +41,7 @@ export default function App() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [preference, setPreference] = useState(null); // 'domestic' | 'international'
   const [voucher, setVoucher] = useState(null);
+  const [restarted, setRestarted] = useState(false); // game was reset because the player left the tab
   const [isAdmin, setIsAdmin] = useState(location.hash === '#admin');
 
   const current = questions[index];
@@ -63,6 +64,20 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
 
+  // Leaving the tab mid-quiz restarts the game. Off once the last question is answered,
+  // and on every later screen, so nobody loses a voucher they have already won.
+  const answering = screen === 'quiz' && !(index === questions.length - 1 && selected !== null);
+  useEffect(() => {
+    if (!answering) return;
+    const onHide = () => {
+      if (!document.hidden) return;
+      start();
+      setRestarted(true);
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, [answering]);
+
   function start() {
     // Fresh state for every player — nothing carries over.
     const qs = newGame();
@@ -74,6 +89,7 @@ export default function App() {
     setSkips(0);
     setPreference(null);
     setVoucher(null);
+    setRestarted(false);
     actedOn.current = null;
     claimId.current = newClaimId();
     setScreen('quiz');
@@ -172,6 +188,7 @@ export default function App() {
           onSkip={skip}
           skipsLeft={MAX_SKIPS - skips}
           onNext={next}
+          restarted={restarted && answers.length === 0}
         />
       )}
       {screen === 'result' && (

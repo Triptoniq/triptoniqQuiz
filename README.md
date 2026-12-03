@@ -18,6 +18,7 @@ For the stall: open the app in Chrome, tap the ⛶ button (top-right) for fullsc
   so consecutive players get different questions until a pool runs out, then it reshuffles.
 - **Skip** swaps the current question for an unseen one of the same difficulty;
   the question number stays the same and the skip is counted (0 pts).
+- Leaving the tab or app while answering restarts the game with new questions.
 - Answer options are shuffled each time, so the correct answer isn't always "A".
 
 ## Editing questions

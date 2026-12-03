@@ -5,7 +5,7 @@ import { POINTS } from '../gameLogic.js';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
-export default function QuizScreen({ question, index, total, selected, onAnswer, onSkip, onNext, skipsLeft }) {
+export default function QuizScreen({ question, index, total, selected, onAnswer, onSkip, onNext, skipsLeft, restarted }) {
   const answered = selected !== null;
   const isCorrect = selected === question.correctAnswer;
 
@@ -31,6 +31,8 @@ export default function QuizScreen({ question, index, total, selected, onAnswer,
       <div className="progress" aria-hidden="true">
         <div className="progress-fill" style={{ width: `${((index + (answered ? 1 : 0)) / total) * 100}%` }} />
       </div>
+
+      {restarted && <p className="feedback bad" role="alert">You left the quiz, so the game has restarted.</p>}
 
       {/* key forces a fresh fade-in whenever the question changes (next or skip) */}
       <section className="question-block" key={question.id}>
