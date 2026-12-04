@@ -6,6 +6,8 @@ do $$ begin
   end if;
 end $$;
 
+create extension if not exists pg_net; -- lets the database call the Traveller's form
+
 create table if not exists public.admins (user_id uuid primary key references auth.users on delete cascade);
 
 create table if not exists public.customers (
@@ -118,6 +120,13 @@ begin
       case right_answers when 5 then s->>'terms' else s->>'terms4' end,
       ((s->>'validUntil')::date + time '23:59') at time zone 'Asia/Kolkata', now()
     ) returning * into c;
+
+    -- Also send it to the Traveller's form (google/Quiz.gs). Skipped until quiz_form_url is set; never blocks the voucher.
+    begin
+      perform net.http_post(url := v.decrypted_secret, body := to_jsonb(c), timeout_milliseconds := 30000)
+      from vault.decrypted_secrets v where v.name = 'quiz_form_url';
+    exception when others then raise warning 'Traveller form: %', sqlerrm;
+    end;
   end if;
 
   return to_jsonb(c) || jsonb_build_object(

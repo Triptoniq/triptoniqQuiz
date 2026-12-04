@@ -34,6 +34,7 @@ To reset question history on a device: DevTools → Application → Local Storag
 - Optional photos: put `public/domestic.jpg` and `public/international.jpg` in place to replace the gradient artwork.
 - **Data lives in Supabase.** First-time setup: add your admin user under Authentication → Users, then run `supabase/setup.sql` in the SQL Editor.
 - Claiming a voucher needs an internet connection.
+- **Traveller's form:** each new voucher is also added to the Google form's records and emailed to the player. Setup: paste `google/Quiz.gs` into the form's script, run `connectQuiz`, deploy a new version, then run the logged line in Supabase.
 
 ## Files
 - `src/gameLogic.js` – question selection, skip replacement, scoring (no UI)
