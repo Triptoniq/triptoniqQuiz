@@ -1,36 +1,76 @@
 /* Christmas theme — loaded after styles.css. To switch it off, remove the import in src/main.jsx. */
 :root {
-  --bg: #f3f8fc;
   --sky: #2e7d32;      /* holly green: progress bar, focus, hover */
   --yellow: #e0a82e;   /* warm gold: score ring */
 }
-body {
-  background: linear-gradient(180deg, #dbe9f6 0, #f3f8fc 45%);
-  border-top: 10px solid;
-  border-image: repeating-linear-gradient(135deg, #c62828 0 14px, #fff 14px 28px) 10; /* candy-cane stripe */
+body { background: #0d4a33 radial-gradient(ellipse at top, #1b7a4e, #0d4a33 55%, #082f21); }
+
+/* Every screen becomes a snowy white panel on the evergreen background. */
+.app > .screen {
+  background: rgba(255, 255, 255, 0.96); border-radius: 28px; margin: 48px auto 36px;
+  min-height: calc(100dvh - 84px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
 }
+.welcome { overflow: hidden; }
+
+/* Fairy lights along the top, twinkling. */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: 26px; pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(#2e2e2e, #2e2e2e) 0 6px / 100% 2px repeat-x,
+    radial-gradient(circle, #ff5252 0 5px, transparent 6px) 0 8px / 88px 20px repeat-x,
+    radial-gradient(circle, #ffd740 0 5px, transparent 6px) 22px 12px / 88px 20px repeat-x,
+    radial-gradient(circle, #69f0ae 0 5px, transparent 6px) 44px 8px / 88px 20px repeat-x,
+    radial-gradient(circle, #40c4ff 0 5px, transparent 6px) 66px 12px / 88px 20px repeat-x;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.9));
+  animation: twinkle 1.4s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: 1; } to { opacity: 0.55; } }
 
 /* Snow: two drifting layers of dots, pure CSS, clicks pass through. */
 .app::before, .app::after {
   content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
-  background-image: radial-gradient(circle, #fff 0 2.5px, transparent 3.5px), radial-gradient(circle, #fff 0 1.5px, transparent 2.5px);
+  background-image: radial-gradient(circle, #fff 0 3px, transparent 4px), radial-gradient(circle, #fff 0 2px, transparent 3px);
   background-size: 180px 220px, 120px 160px;
-  opacity: 0.9; animation: snow 16s linear infinite;
+  opacity: 0.85; animation: snow 14s linear infinite;
 }
-.app::after { background-size: 260px 300px, 90px 140px; background-position: 90px 40px, 30px 70px; opacity: 0.6; animation-duration: 26s; }
+.app::after { background-size: 260px 300px, 90px 140px; opacity: 0.5; animation: snow2 24s linear infinite; }
 @keyframes snow { to { background-position: 40px 220px, -30px 160px; } }
-.app::after { animation-name: snow2; }
 @keyframes snow2 { from { background-position: 90px 40px, 30px 70px; } to { background-position: 130px 340px, 0 210px; } }
 
+/* Santa hat on the logo. */
+.logo-wrap { position: relative; display: inline-block; }
+.logo-wrap::before {
+  content: ''; position: absolute; left: 36%; top: -22%; width: 30%; aspect-ratio: 1 / 0.9; z-index: 1;
+  background: #d32f2f; clip-path: polygon(18% 100%, 86% 100%, 54% 4%);
+  transform: rotate(-16deg);
+}
+.logo-wrap::after {
+  content: ''; position: absolute; left: 34%; top: -2%; width: 34%; height: 9%; min-height: 8px; z-index: 1;
+  background: #fff; border-radius: 999px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transform: rotate(-16deg);
+}
+.welcome .logo-wrap::before { top: -14%; }
+
+/* Corner decorations (markup in index.html). */
+.xmas { position: fixed; inset: 0; pointer-events: none; z-index: 1; font-size: clamp(56px, 8vw, 120px); line-height: 1; }
+.xmas span { position: absolute; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
+.xmas .tree-l { left: 1.5vw; bottom: 2vh; }
+.xmas .tree-r { right: 1.5vw; bottom: 2vh; transform: scaleX(-1); }
+.xmas .gift { left: 7vw; bottom: 1vh; font-size: 0.55em; }
+.xmas .snowman { right: 7.5vw; bottom: 1vh; font-size: 0.6em; }
+
+/* Colours */
 .btn-primary { background: #c62828; color: #fff; box-shadow: 0 8px 24px rgba(198, 40, 40, 0.35); }
 .btn-primary:hover { box-shadow: 0 10px 30px rgba(198, 40, 40, 0.5); }
 .subtitle, .result-message { color: #1b5e20; }
 .welcome .subtitle::before { content: '🎄 '; }
 .welcome .subtitle::after { content: ' 🎄'; }
+.welcome .rules::after { content: ' · Merry Christmas! 🎁'; color: #c62828; font-weight: 700; }
 .f, .f2, .f5 { color: rgba(198, 40, 40, 0.18); }
 .f2, .f4 { color: rgba(46, 125, 50, 0.22); }
 .letter { background: #fde2e2; color: #b71c1c; }
 .progress-fill { background: repeating-linear-gradient(135deg, #c62828 0 12px, #e53935 12px 24px); }
 .icon-btn { color: #c62828; }
 
-@media print { .app::before, .app::after { display: none; } body { border: 0; background: #fff; } }
+@media (max-width: 700px) { .xmas { display: none; } .app > .screen { margin: 36px 8px 12px; min-height: calc(100dvh - 48px); } }
+@media print { body::before, .app::before, .app::after, .xmas, .logo-wrap::before, .logo-wrap::after { display: none; } body { background: #fff; } }

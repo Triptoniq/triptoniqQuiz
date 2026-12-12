@@ -1,3 +1,8 @@
 export default function Logo() {
-  return <img className="logo" src="/logo.png" alt="TripToniq – Travel. Thrive. Transcend." />;
+  // The wrapper exists for the seasonal Santa hat in christmas.css.
+  return (
+    <span className="logo-wrap">
+      <img className="logo" src="/logo.png" alt="TripToniq – Travel. Thrive. Transcend." />
+    </span>
+  );
 }
