@@ -173,7 +173,7 @@ svg { flex-shrink: 0; }
 
 /* ================= voucher flow ================= */
 .flow { align-items: center; text-align: center; gap: 18px; }
-.flow .logo { width: 140px; }
+.flow > .logo { width: 140px; }
 .flow h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 800; letter-spacing: -0.02em; }
 .link-btn { background: none; border: none; color: var(--muted); text-decoration: underline; font-size: 1rem; padding: 12px; }
 .btn-small { min-height: 48px; padding: 10px 20px; font-size: 1rem; }
