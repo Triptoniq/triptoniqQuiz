@@ -1,5 +1,16 @@
 // Paste into the Traveller's form project (script.google.com) as a new file called "Quiz".
 // Supabase calls doPost once for each new voucher (see claim_voucher in supabase/setup.sql).
+//
+// Quiz players fill in the form itself (the quiz shows it in a frame with ?quiz=<quiz origin>&preference=domestic|international).
+// In the form's HTML, right after submitForm succeeds, add this so the quiz gets the details back and can issue the voucher:
+//
+//   google.script.url.getLocation(function (loc) {
+//     if (!loc.parameter.quiz) return; // opened directly, not from the quiz
+//     window.top.postMessage({ type: 'triptoniq-form', fullName: data.fullName, whatsappNumber: data.whatsappNumber,
+//                              email: data.email, consentGiven: data.consentGiven }, loc.parameter.quiz);
+//   });
+//
+// (`data` is the object passed to submitForm. loc.parameter.preference can pre-fill preferredDestination if wanted.)
 const QUIZ_FORM_URL = 'https://script.google.com/macros/s/AKfycbyMc1DgEH9YMdpXoACo8SqpF6x32IKpsPLY_8hTHAs5Kg2erb7EGTrjlWL7UPxeTrTE/exec';
 
 /** Run once from the editor: allows sending email, then logs the line to run in Supabase. */
@@ -16,7 +27,7 @@ function doPost(e) {
   // One plain address only: no lists, nothing a spreadsheet would read as a formula.
   const email = /^\w[\w.%+-]*@[\w-]+(\.[\w-]+)+$/.test(v.email || '') ? v.email : '';
 
-  // The email and the form record are separate, so one failing doesn't stop the other.
+  // The player already submitted the form before the voucher was issued, so only the voucher email is sent here.
   const result = {};
   try {
     if (email) {
@@ -26,34 +37,8 @@ function doPost(e) {
   } catch (err) {
     result.emailError = String(err);
   }
-  try {
-    result.form = quizSaveToForm(v, email);
-  } catch (err) {
-    result.formError = String(err);
-  }
   console.log(JSON.stringify(result));
   return ContentService.createTextOutput(JSON.stringify(result));
-}
-
-/** Uses the form's own submitForm, so quiz players get a Member ID like everyone else. */
-function quizSaveToForm(v, email) {
-  const digits = v.mobile.replace(/\D/g, '');
-  const data = {
-    fullName: v.name.replace(/[^A-Za-z\s]/g, '').trim() || 'Quiz player', // the form only accepts letters
-    whatsappNumber: '+' + (digits.length === 10 ? '91' + digits : digits),
-    email: email,
-    preferredDestination: '',
-    interestedIn: '',
-    communicationMode: '',
-    consentGiven: v.marketingConsent === true,
-  };
-  let res;
-  for (let i = 0; i < 5; i++) {
-    res = submitForm(data);
-    if (!res.busy) break;
-    Utilities.sleep(1000 + Math.random() * 3000);
-  }
-  return res;
 }
 
 function quizVoucherEmail(v, email) {
