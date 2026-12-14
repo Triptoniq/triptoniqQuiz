@@ -2,14 +2,13 @@
 // so every phone and the admin dashboard share the same data.
 const URL_BASE = 'https://vlyjqgcsqowahdyivthz.supabase.co';
 const KEY = 'sb_publishable_CFdBGHdfjhlp6F2NehKR1Q_XgN1Ma_F'; // public by design; the database rules protect the data
-// The Traveller's form (Google Apps Script web app) that players fill in before the voucher is issued.
-export const FORM_URL = 'https://script.google.com/macros/s/AKfycbyMc1DgEH9YMdpXoACo8SqpF6x32IKpsPLY_8hTHAs5Kg2erb7EGTrjlWL7UPxeTrTE/exec';
 
 // Where older versions kept records on each device. Only read so they can be uploaded.
 const LOCAL_CUSTOMERS = 'triptoniq_customers';
 const LOCAL_CONFIG = 'triptoniq_voucher_config';
 
 export const CATEGORIES = { domestic: 'Domestic Holiday', international: 'International Holiday' };
+export const TIMELINES = ['Within 1 month', 'Within 3 months', 'Within 6 months', 'Just exploring'];
 
 function read(key, fallback) {
   try {
@@ -42,11 +41,6 @@ export function cleanMobile(mobile) {
 
 export function isValidMobile(mobile) {
   return /^\+?\d{10,15}$/.test(cleanMobile(mobile));
-}
-
-/** Apps Script runs the form's HTML on a googleusercontent.com page; only messages from there are trusted. */
-export function isFormOrigin(origin) {
-  return /^https:\/\/[\w-]+(\.[\w-]+)*\.googleusercontent\.com$/.test(origin);
 }
 
 /** Random id for one game. Sending it again returns the same voucher, so retries are safe. */

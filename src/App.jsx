@@ -5,7 +5,7 @@ import WelcomeScreen from './components/WelcomeScreen.jsx';
 import QuizScreen from './components/QuizScreen.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
 import PreferenceScreen from './components/PreferenceScreen.jsx';
-import FormScreen from './components/FormScreen.jsx';
+import DetailsScreen from './components/DetailsScreen.jsx';
 import VoucherScreen from './components/VoucherScreen.jsx';
 import AdminDashboard from './components/AdminDashboard.jsx';
 import { issueVoucher, newClaimId } from './store.js';
@@ -30,7 +30,7 @@ function playChime() {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState('welcome'); // welcome | quiz | result | preference | form | voucher
+  const [screen, setScreen] = useState('welcome'); // welcome | quiz | result | preference | details | voucher
   const [questions, setQuestions] = useState([]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState(null); // chosen option, null = not answered yet
@@ -195,10 +195,10 @@ export default function App() {
         <ResultScreen stats={summarize(answers, skips)} onClaim={() => setScreen('preference')} onNextPlayer={nextPlayer} />
       )}
       {screen === 'preference' && (
-        <PreferenceScreen onChoose={(p) => { setPreference(p); setScreen('form'); }} />
+        <PreferenceScreen onChoose={(p) => { setPreference(p); setScreen('details'); }} />
       )}
-      {screen === 'form' && (
-        <FormScreen preference={preference} onBack={() => setScreen('preference')} onSubmit={claimVoucher} />
+      {screen === 'details' && (
+        <DetailsScreen preference={preference} onBack={() => setScreen('preference')} onSubmit={claimVoucher} />
       )}
       {screen === 'voucher' && voucher && <VoucherScreen voucher={voucher} onNextPlayer={nextPlayer} />}
     </div>
