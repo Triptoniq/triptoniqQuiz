@@ -29,16 +29,16 @@ Run `npm test` afterwards to validate the bank.
 To reset question history on a device: DevTools → Application → Local Storage → delete `triptoniq_question_pools_v2`.
 
 ## Vouchers & admin
-- After the results, players tap **Claim my voucher** and pick Domestic or International. They then enter their details and get a voucher with a unique code. The category always matches their choice, and each mobile number can claim only once.
+- After the results, players tap **Claim my voucher** and pick Domestic or International. The Traveller's form (Google Apps Script, URL in `src/store.js`) then opens inside the quiz; once submitted, the form sends the player's name, WhatsApp number and email back to the quiz, which issues a voucher with a unique code. The category always matches their choice, and each mobile number can claim only once.
 - **Admin dashboard:** open the quiz link with `/#admin` at the end and log in with your Supabase admin email and password. It lists customers from every device, with filters, **Export CSV** and **Voucher settings**.
 - Optional photos: put `public/domestic.jpg` and `public/international.jpg` in place to replace the gradient artwork.
 - **Data lives in Supabase.** First-time setup: add your admin user under Authentication → Users, then run `supabase/setup.sql` in the SQL Editor.
 - Claiming a voucher needs an internet connection.
-- **Traveller's form:** each new voucher is also added to the Google form's records and emailed to the player. Setup: paste `google/Quiz.gs` into the form's script, run `connectQuiz`, deploy a new version, then run the logged line in Supabase.
+- **Traveller's form:** players fill in the form itself, and each new voucher is emailed to them. Setup: paste `google/Quiz.gs` into the form's script, add the `postMessage` lines from its header comment to the form's HTML, run `connectQuiz`, deploy a new version, then run the logged line in Supabase. The form must be deployed with access for **Anyone** so it can open inside the quiz.
 
 ## Files
 - `src/gameLogic.js` – question selection, skip replacement, scoring (no UI)
 - `src/store.js` – Supabase calls (customers, vouchers, settings, admin login), CSV
 - `src/App.jsx` – game state, confetti, sound, fullscreen
-- `src/components/` – WelcomeScreen, QuizScreen, ResultScreen, AnswerCard, Logo, PreferenceScreen, DetailsScreen, VoucherScreen, AdminDashboard
+- `src/components/` – WelcomeScreen, QuizScreen, ResultScreen, AnswerCard, Logo, PreferenceScreen, FormScreen, VoucherScreen, AdminDashboard
 - `src/styles.css` – all styling

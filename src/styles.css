@@ -205,6 +205,9 @@ a.btn { text-decoration: none; }
 .pref-body > span:not(.btn) { color: var(--muted); font-size: 1.1rem; }
 .pref-body .btn { margin-top: 10px; }
 
+/* Traveller's form (google/Quiz.gs) */
+.form-frame { width: 100%; max-width: 760px; flex: 1; min-height: 70vh; border: 2px solid #cbd5e1; border-radius: var(--radius); background: #fff; }
+
 /* details form */
 .details-form { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 16px; text-align: left; }
 .details-form.narrow { max-width: 360px; }
