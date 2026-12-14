@@ -7,6 +7,11 @@ const KEY = 'sb_publishable_CFdBGHdfjhlp6F2NehKR1Q_XgN1Ma_F'; // public by desig
 const LOCAL_CUSTOMERS = 'triptoniq_customers';
 const LOCAL_CONFIG = 'triptoniq_voucher_config';
 
+/** The designed voucher for a value (public/vouchers/<amount>.png), e.g. "₹2,500 OFF" -> /vouchers/2500.png */
+export function voucherImage(value) {
+  return `/vouchers/${value.replace(/\D/g, '')}.png`;
+}
+
 export const CATEGORIES = { domestic: 'Domestic Holiday', international: 'International Holiday' };
 export const TIMELINES = ['Within 1 month', 'Within 3 months', 'Within 6 months', 'Just exploring'];
 
