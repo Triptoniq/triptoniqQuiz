@@ -30,12 +30,12 @@ create table if not exists public.settings (id int primary key check (id = 1), c
 
 insert into public.settings as cur values (1, replace('{
   "domestic": {
-    "prefix": "TQD", "value": "₹5,000 OFF", "value4": "₹2,500 OFF", "validUntil": "2027-04-30",
+    "prefix": "TQD", "value": "₹3,500 OFF", "value4": "₹2,500 OFF", "validUntil": "2027-04-30",
     "terms": "• Valid on domestic holiday packages above ₹30,000. Not exchangeable for cash.{TNC}",
     "terms4": "• Valid on domestic holiday packages above ₹25,000. Not exchangeable for cash.{TNC}"
   },
   "international": {
-    "prefix": "TQI", "value": "₹10,000 OFF", "value4": "₹4,000 OFF", "validUntil": "2027-04-30",
+    "prefix": "TQI", "value": "₹5,000 OFF", "value4": "₹4,000 OFF", "validUntil": "2027-04-30",
     "terms": "• Valid on international holiday packages above ₹75,000. Not exchangeable for cash.{TNC}",
     "terms4": "• Valid on international holiday packages above ₹75,000. Not exchangeable for cash.{TNC}"
   },
