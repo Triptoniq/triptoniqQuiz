@@ -29,16 +29,15 @@ Run `npm test` afterwards to validate the bank.
 To reset question history on a device: DevTools → Application → Local Storage → delete `triptoniq_question_pools_v2`.
 
 ## Vouchers & admin
-- After the results, players tap **Claim my voucher** and pick Domestic or International. They then enter their details and get a voucher with a unique code. The category always matches their choice, and each mobile number can claim only once.
+- After the results, players tap **Claim my voucher** and the Traveller's form (Google Apps Script, URL in `src/store.js`) opens inside the quiz. Once it is submitted, the quiz shows a thank-you screen with the player's Member ID.
 - **Admin dashboard:** open the quiz link with `/#admin` at the end and log in with your Supabase admin email and password. It lists customers from every device, with filters, **Export CSV** and **Voucher settings**.
-- Optional photos: put `public/domestic.jpg` and `public/international.jpg` in place to replace the gradient artwork.
 - **Data lives in Supabase.** First-time setup: add your admin user under Authentication → Users, then run `supabase/setup.sql` in the SQL Editor.
-- Claiming a voucher needs an internet connection.
-- **Traveller's form:** each new voucher is also added to the Google form's records and emailed to the player. Setup: paste `google/Quiz.gs` into the form's script, run `connectQuiz`, deploy a new version, then run the logged line in Supabase.
+- The form needs an internet connection.
+- **Traveller's form:** add the `postMessage` line from the header comment of `google/Quiz.gs` to the form's HTML and deploy a new version, otherwise the quiz cannot tell when the form was submitted. The form must be deployed with access for **Anyone** so it can open inside the quiz.
 
 ## Files
 - `src/gameLogic.js` – question selection, skip replacement, scoring (no UI)
 - `src/store.js` – Supabase calls (customers, vouchers, settings, admin login), CSV
 - `src/App.jsx` – game state, confetti, sound, fullscreen
-- `src/components/` – WelcomeScreen, QuizScreen, ResultScreen, AnswerCard, Logo, PreferenceScreen, DetailsScreen, VoucherScreen, AdminDashboard
+- `src/components/` – WelcomeScreen, QuizScreen, ResultScreen, AnswerCard, Logo, FormScreen, ThanksScreen, AdminDashboard
 - `src/styles.css` – all styling

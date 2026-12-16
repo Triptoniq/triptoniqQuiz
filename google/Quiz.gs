@@ -1,5 +1,12 @@
 // Paste into the Traveller's form project (script.google.com) as a new file called "Quiz".
 // Supabase calls doPost once for each new voucher (see claim_voucher in supabase/setup.sql).
+//
+// Quiz players fill in the form itself (the quiz shows it in a frame after the results).
+// In the form's HTML, add this as the first line of showThankYou so the quiz can move on to its thank-you screen:
+//
+//   if (window.parent !== window) window.parent.postMessage({ type: 'triptoniq-form', memberId: memberId }, '*');
+//
+// (Only the Member ID is sent, and the quiz accepts the message from googleusercontent.com pages only.)
 const QUIZ_FORM_URL = 'https://script.google.com/macros/s/AKfycbyMc1DgEH9YMdpXoACo8SqpF6x32IKpsPLY_8hTHAs5Kg2erb7EGTrjlWL7UPxeTrTE/exec';
 
 /** Run once from the editor: allows sending email, then logs the line to run in Supabase. */

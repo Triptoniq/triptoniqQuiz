@@ -4,12 +4,10 @@ import { Volume2, VolumeX, Maximize, Minimize } from 'lucide-react';
 import WelcomeScreen from './components/WelcomeScreen.jsx';
 import QuizScreen from './components/QuizScreen.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
-import PreferenceScreen from './components/PreferenceScreen.jsx';
-import DetailsScreen from './components/DetailsScreen.jsx';
-import VoucherScreen from './components/VoucherScreen.jsx';
+import FormScreen from './components/FormScreen.jsx';
+import ThanksScreen from './components/ThanksScreen.jsx';
 import AdminDashboard from './components/AdminDashboard.jsx';
-import { issueVoucher, newClaimId } from './store.js';
-import { newGame, drawQuestion, isOld, summarize, isVoucherEligible, MAX_SCORE, MAX_SKIPS } from './gameLogic.js';
+import { newGame, drawQuestion, isOld, summarize, MAX_SCORE, MAX_SKIPS } from './gameLogic.js';
 
 // Short synthesized chime — no audio files to ship.
 let audioCtx;
@@ -30,7 +28,7 @@ function playChime() {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState('welcome'); // welcome | quiz | result | preference | details | voucher
+  const [screen, setScreen] = useState('welcome'); // welcome | quiz | result | form | thanks
   const [questions, setQuestions] = useState([]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState(null); // chosen option, null = not answered yet
@@ -39,8 +37,7 @@ export default function App() {
   const [shownIds, setShownIds] = useState([]); // every id displayed this game (incl. skipped)
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('triptoniq_sound') !== 'off');
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [preference, setPreference] = useState(null); // 'domestic' | 'international'
-  const [voucher, setVoucher] = useState(null);
+  const [memberId, setMemberId] = useState(''); // from the Traveller's form, shown on the thank-you screen
   const [restarted, setRestarted] = useState(false); // game was reset because the player left the tab
   const [isAdmin, setIsAdmin] = useState(location.hash === '#admin');
 
@@ -48,7 +45,6 @@ export default function App() {
   // Id of the question already answered/skipped. A ref (not state) so two taps
   // landing before React re-renders can't both get through.
   const actedOn = useRef(null);
-  const claimId = useRef(null); // one per game
 
   // Admin dashboard lives at #admin — not linked anywhere on the public screens.
   useEffect(() => {
@@ -87,11 +83,9 @@ export default function App() {
     setSelected(null);
     setAnswers([]);
     setSkips(0);
-    setPreference(null);
-    setVoucher(null);
+    setMemberId('');
     setRestarted(false);
     actedOn.current = null;
-    claimId.current = newClaimId();
     setScreen('quiz');
   }
 
@@ -134,19 +128,8 @@ export default function App() {
     }
   }
 
-  async function claimVoucher(details) {
-    // One voucher per game: the category comes only from the chosen preference,
-    // and the database never issues a second code for the same claimId.
-    const stats = summarize(answers, skips);
-    if (voucher || !isVoucherEligible(stats)) return;
-    setVoucher(await issueVoucher({ id: claimId.current, preference, details, stats }));
-    setScreen('voucher');
-  }
-
-  // Clears this player's details from screen/memory; saved records stay in the database.
   function nextPlayer() {
-    setPreference(null);
-    setVoucher(null);
+    setMemberId('');
     setScreen('welcome');
   }
 
@@ -192,15 +175,12 @@ export default function App() {
         />
       )}
       {screen === 'result' && (
-        <ResultScreen stats={summarize(answers, skips)} onClaim={() => setScreen('preference')} onNextPlayer={nextPlayer} />
+        <ResultScreen stats={summarize(answers, skips)} onClaim={() => setScreen('form')} onNextPlayer={nextPlayer} />
       )}
-      {screen === 'preference' && (
-        <PreferenceScreen onChoose={(p) => { setPreference(p); setScreen('details'); }} />
+      {screen === 'form' && (
+        <FormScreen onBack={() => setScreen('result')} onDone={(id) => { setMemberId(id); setScreen('thanks'); }} />
       )}
-      {screen === 'details' && (
-        <DetailsScreen preference={preference} onBack={() => setScreen('preference')} onSubmit={claimVoucher} />
-      )}
-      {screen === 'voucher' && voucher && <VoucherScreen voucher={voucher} onNextPlayer={nextPlayer} />}
+      {screen === 'thanks' && <ThanksScreen memberId={memberId} onNextPlayer={nextPlayer} />}
     </div>
   );
 }
