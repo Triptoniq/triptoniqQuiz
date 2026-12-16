@@ -70,14 +70,12 @@ assert.equal(resultMessage(30), 'Keep Exploring!');
 assert.equal(resultMessage(0), 'Your Next Adventure Starts Here!');
 
 // ---- Customer details (voucher rules are in supabase/setup.sql) ----
-const { toCSV, isValidMobile, newClaimId, voucherImage } = await import('./store.js');
+const { toCSV, isValidMobile, isFormOrigin, newClaimId } = await import('./store.js');
 assert.ok(isValidMobile('+91 98765-00007') && !isValidMobile('12345'));
+assert.ok(isFormOrigin('https://n-abc123-0lu-script.googleusercontent.com'));
+assert.ok(!isFormOrigin('https://googleusercontent.com.evil.example') && !isFormOrigin('http://x.googleusercontent.com'));
 assert.match(newClaimId(), /^[0-9a-f]{32}$/);
 const csv = toCSV([{ name: '=HYPERLINK("x")', playedAt: 0, expiresAt: 0 }]);
 assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`), 'CSV escapes quotes and formula injection');
 
 console.log('All game logic checks passed ✔');
-
-// ---- Designed voucher images (public/vouchers/<amount>.png) ----
-assert.equal(voucherImage('₹2,500 OFF'), '/vouchers/2500.png');
-assert.equal(voucherImage('₹5,000 OFF'), '/vouchers/5000.png');
